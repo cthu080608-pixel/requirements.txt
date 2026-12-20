@@ -1,24 +1,21 @@
+import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
-import streamlit as st
 
-# ============ DỮ LIỆU & XỬ LÝ ============
+# Dữ liệu 10 sinh viên
 data = {
-    "Họ và tên": ["An", "Bình", "Chi", "Đông", "Hà", "Lan", "Minh", "Nam", "Phúc", "Trang"],
+    "Họ tên": ["An", "Bình", "Chi", "Đông", "Hà", "Lan", "Minh", "Nam", "Phúc", "Trang"],
     "Chuyên cần": [8.0, 7.5, 9.0, 6.5, 8.5, 7.0, 9.5, 6.0, 8.0, 7.5],
-    "Giữa kỳ": [7.5, 8.0, 8.5, 7.0, 9.0, 6.5, 9.0, 7.0, 8.5, 8.0],
-    "Cuối kỳ": [8.5, 7.0, 9.0, 6.0, 8.0, 7.5, 8.5, 6.5, 9.0, 9.5]
+    "Giữa kỳ": [7.0, 6.5, 8.5, 5.5, 8.0, 6.0, 9.0, 5.0, 7.5, 7.0],
+    "Cuối kỳ": [8.5, 7.0, 9.0, 6.0, 9.0, 7.5, 9.5, 5.5, 8.0, 8.5]
 }
+
 df = pd.DataFrame(data)
 
 # Tính điểm tổng kết
-df["Tổng kết"] = (
-    0.20 * df["Chuyên cần"] +
-    0.30 * df["Giữa kỳ"] +
-    0.50 * df["Cuối kỳ"]
-).round(2)
+df["Tổng kết"] = (df["Chuyên cần"]*0.2 + df["Giữa kỳ"]*0.3 + df["Cuối kỳ"]*0.5).round(2)
 
-# Xếp loại
+# Hàm xếp loại
 def xep_loai(diem):
     if diem >= 8.5:
         return "Giỏi"
@@ -31,60 +28,47 @@ def xep_loai(diem):
 
 df["Xếp loại"] = df["Tổng kết"].apply(xep_loai)
 
-# Thống kê
-trung_binh_lop = df["Tổng kết"].mean().round(2)
-cao_nhat = df.loc[df["Tổng kết"].idxmax()]
-thap_nhat = df.loc[df["Tổng kết"].idxmin()]
-so_sv_dat = len(df[df["Tổng kết"] >= 5.0])
-
-# ============ GIAO DIỆN ============
-st.set_page_config(page_title="Quản Lý Điểm Sinh Viên", layout="wide")
+# Giao diện Streamlit
 st.title("QUẢN LÝ ĐIỂM SINH VIÊN")
-st.markdown("---")
 
 # Bảng điểm
-st.subheader("Bảng điểm sinh viên")
+st.subheader("📋 Bảng điểm chi tiết")
 st.dataframe(df, use_container_width=True)
-st.markdown("---")
 
 # Thống kê
-st.subheader("Thông tin thống kê")
-col1, col2, col3, col4 = st.columns(4)
-col1.info(f"**Điểm TB lớp:**\n{trung_binh_lop}")
-col2.success(f"**Cao nhất:**\n{cao_nhat['Họ và tên']}\n{cao_nhat['Tổng kết']} điểm")
-col3.warning(f"**Thấp nhất:**\n{thap_nhat['Họ và tên']}\n{thap_nhat['Tổng kết']} điểm")
-col4.info(f"**Số SV đạt:**\n{so_sv_dat}/10")
-st.markdown("---")
+st.subheader("📊 Thống kê lớp")
+diem_tb = df["Tổng kết"].mean()
+cao_nhat = df.loc[df["Tổng kết"].idxmax()]
+thap_nhat = df.loc[df["Tổng kết"].idxmin()]
+so_dat = len(df[df["Tổng kết"] >= 5.0])
+
+st.info(f"Điểm trung bình của lớp: {diem_tb:.2f}")
+st.success(f"Cao nhất: {cao_nhat['Họ tên']} — {cao_nhat['Tổng kết']:.2f} điểm")
+st.warning(f"Thấp nhất: {thap_nhat['Họ tên']} — {thap_nhat['Tổng kết']:.2f} điểm")
+st.metric("Số sinh viên đạt", f"{so_dat}/{len(df)}")
 
 # Chọn sinh viên
-st.subheader("Chi tiết điểm từng sinh viên")
-chon_ten = st.selectbox("Chọn sinh viên:", df["Họ và tên"].tolist())
-sv = df[df["Họ và tên"] == chon_ten].iloc[0]
+st.subheader("🔍 Tra cứu thông tin sinh viên")
+chon_ten = st.selectbox("Chọn sinh viên", df["Họ tên"])
+sv_chon = df[df["Họ tên"] == chon_ten].iloc[0]
 
-a1, a2, a3, a4, a5 = st.columns(5)
-a1.metric("Chuyên cần", sv["Chuyên cần"])
-a2.metric("Giữa kỳ", sv["Giữa kỳ"])
-a3.metric("Cuối kỳ", sv["Cuối kỳ"])
-a4.metric("Tổng kết", sv["Tổng kết"])
-a5.subheader(f" {sv['Xếp loại']}")
-st.markdown("---")
+st.write(f"**Họ tên:** {sv_chon['Họ tên']}")
+st.write(f"Chuyên cần: {sv_chon['Chuyên cần']}")
+st.write(f"Giữa kỳ: {sv_chon['Giữa kỳ']}")
+st.write(f"Cuối kỳ: {sv_chon['Cuối kỳ']}")
+st.write(f"**Điểm tổng kết:** {sv_chon['Tổng kết']}")
+st.write(f"**Xếp loại:** {sv_chon['Xếp loại']}")
 
 # Biểu đồ
-st.subheader("Biểu đồ điểm tổng kết 10 sinh viên")
+st.subheader("📈 Biểu đồ điểm tổng kết 10 sinh viên")
 fig, ax = plt.subplots(figsize=(10, 6))
-ax.barh(df["Họ và tên"], df["Tổng kết"], color="#4A90E2")
-ax.set_xlabel("Điểm tổng kết")
-ax.set_ylabel("Họ và tên")
-ax.set_title("Biểu đồ điểm tổng kết của 10 sinh viên")
-ax.set_xlim(0, 10)
-plt.gca().invert_yaxis()
+ax.bar(df["Họ tên"], df["Tổng kết"], color="#4A90E2")
+ax.set_xlabel("Họ tên sinh viên")
+ax.set_ylabel("Điểm tổng kết")
+ax.set_title("Điểm tổng kết 10 sinh viên")
+plt.xticks(rotation=45)
 st.pyplot(fig)
-st.markdown("---")
 
 # Thông tin người tạo
-st.markdown(
-    "<p style='font-size:11px; color:#888; text-align:right;'>"
-    "Người tạo: Phạm Thị Cẩm Thu - 082308008758"
-    "</p>",
-    unsafe_allow_html=True
-)
+st.markdown("<hr>", unsafe_allow_html=True)
+st.markdown("<p style='font-size:12px; color:gray; text-align:center;'>Tên: Cẩm Thu — 082308008758", unsafe_allow_html=True)
