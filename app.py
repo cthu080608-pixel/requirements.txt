@@ -106,5 +106,5 @@ plt.close(fig)
 
 # 11. THÔNG TIN NGƯỜI TẠO ỨNG DỤNG
 st.divider()
-st.caption("Người tạo ứng dụng: Lê Yến Vy")
-st.caption("MSSV: Vui lòng thay bằng mã số sinh viên của bạn")
+st.caption("Người tạo ứng dụng: Phạm Thị Cẩm Thu")
+st.caption("MSSV: 082308008758")
